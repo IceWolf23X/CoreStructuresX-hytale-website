@@ -46,9 +46,12 @@
             <li>Avvia il server dalla directory che contiene <code>mods/</code>. Con il JAR e gli asset nella stessa directory puoi usare questo comando.</li>
           </ol>
           <pre><code>java -jar HytaleServer.jar --assets Assets.zip --disable-sentry</code></pre>
-          <p>All’aggiornamento il plugin archivia la precedente versione ufficiale integra di Labyrinth in <code>packs/.history/</code>. Le istanze già avviate riprendono con i propri prefab e quelle nuove usano il pack aggiornato. Se hai personalizzato il pack, resta attiva la tua versione. Conserva l’archivio nei backup insieme allo stato e al mondo.</p>
-          <p>Se <code>packs/labyrinth/</code> è in sola lettura o un archivio preesistente impedisce lo spostamento, il plugin continua a usare il pack installato. Una volta risolto l’impedimento, l’aggiornamento può avvenire al prossimo avvio. Puoi mantenere anche tutta <code>packs/</code> in sola lettura se Skybridge e Labyrinth sono già installati. Lascia <code>state/</code> scrivibile per salvare e riprendere le generazioni.</p>
-          <p>Il server 0.7.7 ha riconosciuto <code>CoreStudio:CoreStructuresX</code> durante il caricamento dei mod. Il piazzamento e il recupero dopo il riavvio sono stati provati nel simulatore. La verifica in un mondo Hytale con gli asset ufficiali è ancora in programma.</p>
+          <p>Al primo avvio il plugin pubblica Skybridge e Labyrinth nella libreria dei pack. Ogni istanza conserva l’impronta dei prefab con cui è partita. Per un backup coerente salva insieme il mondo, <code>state/</code>, le revisioni in <code>packs/.revisions/</code> e gli ID attivi in <code>packs/.active/</code>.</p>
+          <p>Il validatore del server 0.7.7 ha caricato gli asset del plugin. Una seconda JVM ha riletto entità e inventario da una colonna del provider Indexed. Una prova separata ha verificato il salvataggio dell’entità su RocksDB. Per verificare anche la generazione nel mondo, dalla radice del progetto esegui il collaudo con il JDK 25 e gli asset ufficiali.</p>
+          <pre><code>python3 scripts/live-smoke.py --server /percorso/HytaleServer.jar \
+  --assets /percorso/Assets.zip \
+  --plugin hytale/target/corestructuresx-hytale-0.1.0-SNAPSHOT.jar \
+  --pack labyrinth --native-payload</code></pre>
           <p class="guide-links"><a href="https://support.hytale.com/hc/en-us/articles/45326769420827-Hytale-Server-Manual">Manuale ufficiale di Hytale</a> <a href="index.html#verifiche">Risultati delle verifiche</a></p>
         </section>
 
@@ -85,35 +88,37 @@ csxstatus labyrinth --world=csx_labyrinth</code></pre>
           <dl class="guide-commands">
             <div><dt><code>/csxgenerate &lt;pack&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;limite&gt; &lt;seed&gt;</code></dt>
               <dd>Avvia un’istanza alle coordinate intere indicate. Il limite deve essere positivo e il seed è un intero con segno a 64 bit. <small>Permesso <code>corestructuresx.generate</code></small></dd></div>
+            <div><dt><code>/csxeditor</code></dt>
+              <dd>Apre la pagina di configurazione dei pack per il giocatore. <small>Permesso <code>corestructuresx.editor</code></small></dd></div>
+            <div><dt><code>/csxdebug &lt;id&gt;</code></dt>
+              <dd>Mostra al giocatore i volumi, le uscite e le riserve di un’istanza del suo mondo. <small>Permesso <code>corestructuresx.debug</code></small></dd></div>
             <div><dt><code>/csxstatus &lt;pack | id | all&gt;</code></dt>
               <dd>Mostra stato, moduli, uscite aperte e ingombro di un’eventuale posa pendente nel mondo selezionato. <small>Permesso <code>corestructuresx.status</code></small></dd></div>
             <div><dt><code>/csxpause &lt;id&gt;</code></dt>
               <dd>Sospende le nuove pose. Una scrittura già iniziata può terminare e la pausa sopravvive al riavvio. <small>Permesso <code>corestructuresx.pause</code></small></dd></div>
             <div><dt><code>/csxresume &lt;id&gt;</code></dt>
               <dd>Riabilita la generazione di un’istanza in pausa. <small>Permesso <code>corestructuresx.resume</code></small></dd></div>
-            <div><dt><code>/csxresolve &lt;id&gt; &lt;placed | clear&gt;</code></dt>
-              <dd>Registra l’esito di una posa interrotta dopo l’ispezione dell’intero ingombro. <small>Permesso <code>corestructuresx.resolve</code></small></dd></div>
+            <div><dt><code>/csxresolve &lt;id&gt; &lt;placed | clear | repair&gt;</code></dt>
+              <dd>Verifica il contenuto della posa interrotta e ne registra l’esito nel journal. <small>Permesso <code>corestructuresx.resolve</code></small></dd></div>
           </dl>
         </section>
 
         <section id="pack" aria-labelledby="titolo-pack">
           <h2 id="titolo-pack">Creare un pack</h2>
-          <p>Usa <code>packs/skybridge/</code> nella directory dati del plugin come riferimento. Crea una cartella con un nuovo ID, un <code>pack.json</code> e una sottocartella <code>prefabs/</code>. Il catalogo viene letto all’avvio.</p>
+          <p>Apri <code>/csxeditor</code> in gioco. Per partire dall’esempio, clona Skybridge con un nuovo ID. Modifica i prefab, i gruppi e i pesi, valida la bozza, poi salvala. Quando due autori modificano la stessa revisione, il secondo deve riaprire quella pubblicata prima di salvare. I dungeon già avviati proseguono con la revisione scelta alla partenza.</p>
           <h3>Forma e agganci</h3>
-          <p>Ogni modulo punta a un file Hytale <code>.prefab.json</code> in formato v8. Usa blocchi statici a cella singola, un’ancora nativa a zero e coordinate locali intere a partire da zero. Il catalogo ricava l’ingombro dai blocchi e registra separatamente il punto d’ingresso <code>origin</code> e le uscite <code>connectors</code>.</p>
-          <p>Questo frammento di <code>connectors</code> posiziona l’uscita di una rampa un blocco più in alto dell’ingresso. Il gruppo <code>walkway</code> determina i moduli candidati per la posa successiva.</p>
-          <pre><code>[
-  {
-    "group": "walkway",
-    "position": { "x": 4, "y": 1, "z": 1 },
-    "facing": "EAST"
-  }
-]</code></pre>
+          <p>Ogni modulo punta a un file Hytale <code>.prefab.json</code> v8. Il blocco tecnico <code>CSX_Connector</code> conserva il ruolo, l’orientamento e l’offset nel componente persistente <code>CSXConnector</code>. Posiziona un’origine e un marker per ogni uscita. Per ogni uscita scegli il gruppo e la direzione di espansione. Una sostituzione come <code>Rock_Stone</code> diventa il blocco definitivo alla posa.</p>
+          <h3>Generazione durante l’esplorazione</h3>
+          <p>Avvia il dungeon in un mondo void di prova. Dopo la sala iniziale, avvicinati a un’uscita per attivarla. Il controllo della distanza comprende anche la quota. Il pack può impostare l’intervallo dei controlli e un raggio specifico per un connettore.</p>
+          <pre><code>/csxgenerate labyrinth 0 96 0 196 61 --mode=proximity --radius=8</code></pre>
+          <p>Skybridge controlla le distanze ogni dieci tick del mondo. Con <code>--mode=proximity</code> usa un raggio di otto blocchi e quattro all’uscita della campata in salita.</p>
+          <h3>Entità e contenitori</h3>
+          <p>Importa dalla pagina dell’editor un prefab v8 salvato in JSON con i Builder Tools. I marker restano nel file esportabile. Durante la generazione il plugin prepara una copia dei componenti persistenti e degli inventari per ogni posa. Esporta nel prefab anche i componenti dei blocchi con stato persistente, compresi gli slot dei contenitori. Il collaudo locale verifica posizione e orientamento delle entità, slot e quantità degli oggetti dopo il riavvio.</p>
           <h3>Scelta e chiusura</h3>
           <p>In Skybridge la campata piana ha peso 4 e quella in salita peso 2. Il motore tenta le voci del gruppo in ordine pesato, verifica le collisioni e usa il lookahead per cercare spazio per le uscite successive. Se i candidati falliscono, prova in ordine i gruppi elencati in <code>fallbacks</code>.</p>
           <p>Di base il motore riserva l’intero ingombro tridimensionale. Per prefab cavi, il campo opzionale <code>doublePassBlockCheck</code> permette di verificare le celle da scrivere quando due volumi si intersecano con un modulo già completato. Per i pack con sole bounding box, le pose pendenti e le aree in quarantena proteggono l’intero ingombro.</p>
           <p>In Labyrinth, la sezione <code>clearance</code> di ogni prefab elenca le celle d’aria da tenere libere per il passaggio. Insieme ai blocchi solidi formano lo spazio protetto. Due moduli a L possono così incastrarsi negli angoli vuoti dei rispettivi ingombri. Con <code>reserveEndpoints</code> il motore riserva anche lo spazio per la paratia di ogni nuova uscita.</p>
-          <p>Collega ogni gruppo raggiungibile a un possibile endpoint. I moduli dei <code>closingGroups</code> devono avere <code>connectors: []</code>. Le testate possono superare il limite dei moduli ordinari per risolvere le uscite ancora aperte.</p>
+          <p>Collega ogni gruppo raggiungibile a un possibile endpoint. Per ogni testata terminale configura il marker di origine e lascia il modulo senza marker di uscita. Le testate possono superare il limite dei moduli ordinari per risolvere le uscite ancora aperte.</p>
         </section>
 
         <section id="recupero" aria-labelledby="titolo-recupero">
@@ -121,9 +126,10 @@ csxstatus labyrinth --world=csx_labyrinth</code></pre>
           <p>Una posa interrotta in stato <code>MUTATING</code> mantiene riservato il volume anche dopo il riavvio. Controlla l’ID, il mondo e l’ingombro con <code>/csxstatus &lt;id&gt;</code>. Ispeziona tutta l’area quando la scrittura è ferma.</p>
           <dl class="guide-choices">
             <div><dt>Prefab completo</dt><dd>Confronta l’intera posa con il prefab previsto. Se corrisponde, usa <code>/csxresolve &lt;id&gt; placed</code> per registrare il completamento.</dd></div>
-            <div><dt>Area da ripristinare</dt><dd>Ripristina prima lo stato originale di tutte le celle coinvolte. Poi usa <code>/csxresolve &lt;id&gt; clear</code> per liberare la prenotazione e consentire un nuovo tentativo.</dd></div>
+            <div><dt>Blocchi statici mancanti</dt><dd>Se entità, inventari e celle superstiti corrispondono al prefab, <code>/csxresolve &lt;id&gt; repair</code> ricostruisce le sole celle statiche vuote e verifica il salvataggio prima di confermare la posa.</dd></div>
+            <div><dt>Area da ripristinare</dt><dd>Ripristina prima lo stato originale di tutte le celle coinvolte. Per una posa di soli blocchi statici, <code>/csxresolve &lt;id&gt; clear</code> controlla lo spazio prima di liberare la prenotazione. Per entità o oggetti trasferibili, una cella vuota potrebbe indicare che un giocatore li ha spostati. Se i dati trasferibili mancano o sono divergenti, ripristina insieme un backup coerente di mondo, pack e journal.</dd></div>
           </dl>
-          <p>La riconciliazione aggiorna il registro delle istanze. Il ripristino dei blocchi resta un’operazione dell’amministratore. Per un backup coerente arresta il server e conserva insieme mondo, pack e intera directory di stato del plugin.</p>
+          <p>La riconciliazione aggiorna il registro delle istanze soltanto dopo la verifica della posa sul mondo e sul provider di salvataggio. Per un backup coerente arresta il server e conserva insieme mondo, pack e intera directory di stato del plugin.</p>
         </section>
       </div>
     </div>

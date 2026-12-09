@@ -110,7 +110,7 @@
           <p>La geometria, la scelta dei moduli e il salvataggio appartengono al motore condivisibile. L’adattatore Hytale esegue il piazzamento sul thread del mondo.</p>
         </div>
         <ol class="pipeline">
-          <li><div class="pipeline-icon icon-pack" aria-hidden="true"><i></i><i></i><i></i></div><h3>Prefab e connettori</h3><p>Il catalogo descrive origine, ingombro e direzione degli agganci. Una rotazione attorno a Y allinea le uscite, comprese quelle verticali.</p><a class="text-link" href="guida.html#pack">Formato del pack <span aria-hidden="true">→</span></a></li>
+          <li><div class="pipeline-icon icon-pack" aria-hidden="true"><i></i><i></i><i></i></div><h3>Prefab e connettori</h3><p>I marker nei prefab definiscono l’origine e la direzione degli agganci. Il catalogo associa i moduli ai gruppi. Una rotazione attorno a Y allinea le uscite, comprese quelle verticali.</p><a class="text-link" href="guida.html#pack">Formato del pack <span aria-hidden="true">→</span></a></li>
           <li><div class="pipeline-icon icon-graph" aria-hidden="true"><i></i><i></i><i></i></div><h3>Pianificazione 3D</h3><p>I pesi ordinano i candidati. Il lookahead prova le continuazioni e l’indice spaziale rileva i conflitti tra istanze. Fallback ed endpoint offrono percorsi alternativi.</p><a class="text-link" href="#benchmark">Risultati dei test <span aria-hidden="true">→</span></a></li>
           <li><div class="pipeline-icon icon-world" aria-hidden="true"><i></i><i></i></div><h3>Piazzamento nativo</h3><p>Il coordinatore prenota l’area e registra l’intenzione di scrittura. Il server carica le sezioni, controlla il volume libero e verifica i blocchi piazzati.</p><a class="text-link" href="guida.html#recupero">Recupero di un’istanza <span aria-hidden="true">→</span></a></li>
         </ol>
@@ -135,8 +135,10 @@
           <h3>Ali e dorsali nei primi 200 dungeon</h3>
           <p>Nei seed da −100 a 99 le dorsali contano 29.608 moduli ordinari e le ali laterali 175.192. In ciascuno di questi dungeon le ali contengono da 48 a 73 incroci a quattro vie. Il ramo più profondo attraversa 12 o 13 moduli dalla dorsale.</p>
           <p>Tutte le 200 dorsali svoltano in entrambi i sensi, salgono e scendono. In 187 casi la dorsale percorre almeno tre collegamenti consecutivi in ciascuna delle quattro direzioni. <a class="text-link" href="guida.html#labyrinth">Esplora la pianta del dungeon</a></p>
+          <h3>Prossimità ed editor in gioco</h3>
+          <p>La modalità di prossimità attiva le uscite quando un giocatore si avvicina. Nell’editor puoi modificare i marker del prefab, scegliere i gruppi e salvare una revisione per le prossime generazioni. <a class="text-link" href="guida.html#pack">Configura un pack</a></p>
           <h3>Verifica nel mondo di gioco</h3>
-          <p>Nel replay della geometria del pack Paper, con il controllo sulle celle e l’intervallo verticale Hytale da Y = 0 a 319, si chiudono 95 strutture su 100. Cinque restano bloccate. Senza il limite verticale se ne chiudono 99. Il server Hytale 0.7.7 rileva il plugin. Il piazzamento e il riavvio in un mondo di gioco restano da verificare con gli asset ufficiali.</p>
+          <p>Nel replay della geometria del pack Paper, con il controllo sulle celle e l’intervallo verticale Hytale da Y = 0 a 319, si chiudono 95 strutture su 100. Cinque restano bloccate. Senza il limite verticale se ne chiudono 99. Il server Hytale 0.7.7 ha validato gli asset del plugin. Una seconda JVM ha riletto entità e inventario dal provider Indexed. Il collaudo in un mondo di gioco richiede ancora gli asset ufficiali.</p>
         </div>
       </div>
     </section>
