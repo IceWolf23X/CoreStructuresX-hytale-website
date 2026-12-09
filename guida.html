@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Installa CoreStructuresX per Hytale, prova il pack Skybridge e consulta comandi, permessi e recupero delle strutture.">
+  <meta name="description" content="Installa CoreStructuresX per Hytale, prova i pack Skybridge e Labyrinth e consulta comandi, permessi e recupero delle strutture.">
   <title>Guida al plugin · CoreStructuresX per Hytale</title>
   <link rel="icon" href="assets/brand.png" type="image/png">
   <link rel="stylesheet" href="site.css">
@@ -27,6 +27,7 @@
         <p>In questa guida</p>
         <a href="#installazione">Installazione</a>
         <a href="#prima-struttura">La prima struttura</a>
+        <a href="#labyrinth">Il dungeon Labyrinth</a>
         <a href="#comandi">Comandi e permessi</a>
         <a href="#pack">Creare un pack</a>
         <a href="#recupero">Recupero</a>
@@ -51,7 +52,7 @@
 
         <section id="prima-struttura" aria-labelledby="titolo-prima">
           <h2 id="titolo-prima">La prima struttura</h2>
-          <p>Il pack incluso, <strong>Skybridge</strong>, costruisce ponti di pietra. Questa prova da console imposta il limite a un modulo ordinario per raggiungere subito la chiusura. Usa un mondo di prova nuovo.</p>
+          <p><strong>Skybridge</strong> costruisce ponti di pietra. Questa prova da console imposta il limite a un modulo ordinario per raggiungere subito la chiusura. Usa un mondo di prova nuovo.</p>
           <pre><code>world add csx_smoke --gen=Void
 csxgenerate skybridge 0 64 0 1 42 --world=csx_smoke
 csxstatus skybridge --world=csx_smoke</code></pre>
@@ -59,6 +60,20 @@ csxstatus skybridge --world=csx_smoke</code></pre>
           <pre><code>block get 0 64 0 --world=csx_smoke
 block get 3 64 0 --world=csx_smoke</code></pre>
           <p>Entrambe le celle devono contenere <code>Rock_Stone</code>. Per provare la persistenza arresta il server con <code>stop</code>, riavvialo nella stessa directory e ripeti il controllo dello stato e dei blocchi.</p>
+        </section>
+
+        <section id="labyrinth" aria-labelledby="titolo-labyrinth">
+          <h2 id="titolo-labyrinth">Il dungeon Labyrinth</h2>
+          <p>Segui la strada principale attraverso sale e tornanti oppure imbocca una diramazione laterale. Le scale collegano i piani e il cavalcavia permette a due percorsi di incrociarsi a quote diverse. Le stanze terminali e le paratie chiudono i rami.</p>
+          <figure class="dungeon-map">
+            <a href="assets/labyrinth-seed0.svg"><img src="assets/labyrinth-seed0.svg" alt="Pianta dei pavimenti del dungeon del seed 0, con il percorso principale, le svolte e le sue diramazioni."></a>
+            <figcaption>Replay geometrico del seed 0 con limite 64. Il nord è in alto. I colori passano dal blu alle quote inferiori al giallo a quelle superiori. <a href="assets/labyrinth-seed0.svg">Apri la pianta</a></figcaption>
+          </figure>
+          <p>Per provare gli stessi parametri del benchmark, usa un mondo void dedicato. L’origine è (0, 96, 0). L’ultimo argomento sceglie il seed. Questo esempio avvia il seed 7.</p>
+          <pre><code>world add csx_labyrinth --gen=Void
+csxgenerate labyrinth 0 96 0 1024 7 --world=csx_labyrinth
+csxstatus labyrinth --world=csx_labyrinth</code></pre>
+          <p>Il conteggio atteso arriva a 1.024 moduli ordinari, poi aggiunge le paratie necessarie. A fine generazione verifica lo stato <code>COMPLETED</code> e <code>open=0</code>. Per confrontare due seed nelle stesse condizioni, usa un mondo vuoto per ciascuno.</p>
         </section>
 
         <section id="comandi" aria-labelledby="titolo-comandi">
@@ -93,7 +108,8 @@ block get 3 64 0 --world=csx_smoke</code></pre>
 ]</code></pre>
           <h3>Scelta e chiusura</h3>
           <p>In Skybridge la campata piana ha peso 4 e quella in salita peso 2. Il motore tenta le voci del gruppo in ordine pesato, verifica le collisioni e usa il lookahead per cercare spazio per le uscite successive. Se i candidati falliscono, prova in ordine i gruppi elencati in <code>fallbacks</code>.</p>
-          <p>Di base il motore riserva l’intero ingombro tridimensionale. Per prefab cavi, il campo opzionale <code>doublePassBlockCheck</code> permette di verificare le celle da scrivere quando due volumi si intersecano con un modulo già completato. Pose pendenti e aree in quarantena bloccano sempre il volume.</p>
+          <p>Di base il motore riserva l’intero ingombro tridimensionale. Per prefab cavi, il campo opzionale <code>doublePassBlockCheck</code> permette di verificare le celle da scrivere quando due volumi si intersecano con un modulo già completato. Per i pack con sole bounding box, le pose pendenti e le aree in quarantena proteggono l’intero ingombro.</p>
+          <p>In Labyrinth, la sezione <code>clearance</code> di ogni prefab elenca le celle d’aria da tenere libere per il passaggio. Insieme ai blocchi solidi formano lo spazio protetto. Due moduli a L possono così incastrarsi negli angoli vuoti dei rispettivi ingombri. Con <code>reserveEndpoints</code> il motore riserva anche lo spazio per la paratia di ogni nuova uscita.</p>
           <p>Collega ogni gruppo raggiungibile a un possibile endpoint. I moduli dei <code>closingGroups</code> devono avere <code>connectors: []</code>. Le testate possono superare il limite dei moduli ordinari per risolvere le uscite ancora aperte.</p>
         </section>
 

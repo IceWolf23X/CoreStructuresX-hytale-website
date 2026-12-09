@@ -136,3 +136,7 @@
   .guide-spec div { padding: .6rem .85rem; }
   .guide-spec div + div { border: 0; border-top: 1px solid var(--line); }
 }
+
+.dungeon-map { margin: 1.25rem 0; }
+.dungeon-map img { display: block; width: 100%; background: #101623; border-radius: .5rem; }
+.dungeon-map figcaption { margin-top: .5rem; font-size: .9rem; }
