@@ -1,0 +1,138 @@
+.guide-page {
+  padding-block: clamp(2.5rem, 7vw, 6.5rem) 6rem;
+  color: var(--text);
+}
+.guide-intro {
+  padding-bottom: clamp(1.75rem, 4vw, 3.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.guide-intro h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -.055em;
+}
+.guide-intro p {
+  margin: .85rem 0 0;
+  max-width: 46rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.6;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(11rem, .34fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 6vw, 6rem);
+  align-items: start;
+  padding-top: clamp(1.75rem, 4vw, 3.5rem);
+}
+.guide-index {
+  position: sticky;
+  top: 6rem;
+  padding: .2rem 0;
+}
+.guide-index p {
+  margin: 0 0 .85rem;
+  font-weight: 650;
+}
+.guide-index a {
+  display: block;
+  padding: .65rem .95rem;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.guide-index a:hover, .guide-index a:focus-visible {
+  color: var(--mint);
+  border-left-color: var(--mint);
+}
+.guide-body {
+  min-width: 0;
+  max-width: 48rem;
+}
+.guide-body section { scroll-margin-top: 6.5rem; }
+.guide-body section + section {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.guide-body h2, .guide-body h3 {
+  color: var(--text);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.guide-body h2 { margin: 0 0 1.25rem; font-size: clamp(1.7rem, 3.2vw, 2.6rem); }
+.guide-body h3 { margin: 1.6rem 0 .75rem; font-size: 1.25rem; }
+.guide-body p, .guide-body li, .guide-body dd {
+  color: var(--muted);
+  line-height: 1.68;
+}
+.guide-body p { margin: .9rem 0; }
+.guide-body p strong { color: var(--text); }
+.guide-body ol {
+  margin: 1.35rem 0;
+  padding-left: 1.5rem;
+}
+.guide-body li + li { margin-top: .5rem; }
+.guide-body li::marker { color: var(--mint); font-weight: bold; }
+.guide-body code {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .91em;
+  overflow-wrap: anywhere;
+}
+.guide-body pre {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-left: .2rem solid var(--mint);
+  border-radius: .35rem;
+  background: var(--panel);
+  font-size: .96rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guide-body pre code { color: var(--mint); }
+.guide-spec {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--panel);
+}
+.guide-spec div { padding: .75rem 1rem; }
+.guide-spec div + div { border-left: 1px solid var(--line); }
+.guide-spec dt { font-size: .85rem; color: var(--muted); }
+.guide-spec dd { margin: .2rem 0 0; color: var(--text); font-weight: 600; }
+.guide-links {
+  display: flex;
+  gap: .75rem 1.5rem;
+  flex-wrap: wrap;
+}
+.guide-links a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.guide-commands, .guide-choices { margin: .5rem 0; }
+.guide-commands div, .guide-choices div { padding: 1rem 0; border-top: 1px solid var(--line); }
+.guide-commands dt, .guide-choices dt { font-weight: 650; }
+.guide-commands dt code { color: var(--mint); }
+.guide-commands dd, .guide-choices dd { margin: .35rem 0 0; }
+.guide-commands small { display: block; margin-top: .2rem; }
+@media (max-width: 48rem) {
+  .guide-layout { grid-template-columns: 1fr; }
+  .guide-index {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .85rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .guide-index p { width: 100%; margin-bottom: .2rem; }
+  .guide-index a { padding: .4rem 0; border: 0; text-decoration: underline; text-underline-offset: .2em; }
+}
+@media (max-width: 32rem) {
+  .guide-spec { display: block; }
+  .guide-spec div { padding: .6rem .85rem; }
+  .guide-spec div + div { border: 0; border-top: 1px solid var(--line); }
+}

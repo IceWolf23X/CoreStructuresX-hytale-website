@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Installa CoreStructuresX per Hytale, prova il pack Skybridge e consulta comandi, permessi e recupero delle strutture.">
+  <title>Guida al plugin · CoreStructuresX per Hytale</title>
+  <link rel="icon" href="assets/brand.png" type="image/png">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="guida.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Salta al contenuto</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="wordmark" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>CoreStructures<span class="brand-x">X</span></span></a>
+      <nav class="site-nav" aria-label="Navigazione principale"><a href="index.html#motore">Motore</a><a href="index.html#benchmark">Benchmark</a><a href="guida.html" aria-current="page">Guida</a></nav>
+    </div>
+  </header>
+  <main id="main" class="guide-page container">
+    <div class="guide-intro">
+      <h1>Guida al plugin</h1>
+      <p>Dal primo avvio in un mondo vuoto alla scrittura di un pack con prefab e connettori tridimensionali.</p>
+    </div>
+    <div class="guide-layout">
+      <nav class="guide-index" aria-label="Indice della guida">
+        <p>In questa guida</p>
+        <a href="#installazione">Installazione</a>
+        <a href="#prima-struttura">La prima struttura</a>
+        <a href="#comandi">Comandi e permessi</a>
+        <a href="#pack">Creare un pack</a>
+        <a href="#recupero">Recupero</a>
+      </nav>
+      <div class="guide-body">
+        <section id="installazione" aria-labelledby="titolo-installazione">
+          <h2 id="titolo-installazione">Installazione</h2>
+          <dl class="guide-spec">
+            <div><dt>Server</dt><dd>Hytale 0.7.7</dd></div>
+            <div><dt>Runtime</dt><dd>Java 25</dd></div>
+            <div><dt>Asset</dt><dd><code>Assets.zip</code> della stessa versione</dd></div>
+          </dl>
+          <ol>
+            <li>Prepara una directory server di prova con il JAR di Hytale e gli asset ottenuti dalla tua installazione o dal downloader ufficiale.</li>
+            <li>Copia il JAR di CoreStructuresX in <code>mods/</code>. Per compilare dai sorgenti servono JDK 25 e Maven 3.9. Dalla radice del progetto esegui <code>mvn verify</code> e usa il file <code>hytale/target/corestructuresx-hytale-0.1.0-SNAPSHOT.jar</code>.</li>
+            <li>Avvia il server dalla directory che contiene <code>mods/</code>. Con il JAR e gli asset nella stessa directory puoi usare questo comando.</li>
+          </ol>
+          <pre><code>java -jar HytaleServer.jar --assets Assets.zip --disable-sentry</code></pre>
+          <p>Il server 0.7.7 ha riconosciuto <code>CoreStudio:CoreStructuresX</code> durante il caricamento dei mod. Il piazzamento e il recupero dopo il riavvio sono stati provati nel simulatore. La verifica in un mondo Hytale con gli asset ufficiali è ancora in programma.</p>
+          <p class="guide-links"><a href="https://support.hytale.com/hc/en-us/articles/45326769420827-Hytale-Server-Manual">Manuale ufficiale di Hytale</a> <a href="index.html#verifiche">Risultati delle verifiche</a></p>
+        </section>
+
+        <section id="prima-struttura" aria-labelledby="titolo-prima">
+          <h2 id="titolo-prima">La prima struttura</h2>
+          <p>Il pack incluso, <strong>Skybridge</strong>, costruisce ponti di pietra. Questa prova da console imposta il limite a un modulo ordinario per raggiungere subito la chiusura. Usa un mondo di prova nuovo.</p>
+          <pre><code>world add csx_smoke --gen=Void
+csxgenerate skybridge 0 64 0 1 42 --world=csx_smoke
+csxstatus skybridge --world=csx_smoke</code></pre>
+          <p>Conserva l’ID restituito da <code>csxgenerate</code>. L’esito atteso è <code>COMPLETED modules=2 open=0</code>. Al pianerottolo iniziale si aggiunge una testata che chiude l’unica uscita. Verifica le due pose con letture distinte.</p>
+          <pre><code>block get 0 64 0 --world=csx_smoke
+block get 3 64 0 --world=csx_smoke</code></pre>
+          <p>Entrambe le celle devono contenere <code>Rock_Stone</code>. Per provare la persistenza arresta il server con <code>stop</code>, riavvialo nella stessa directory e ripeti il controllo dello stato e dei blocchi.</p>
+        </section>
+
+        <section id="comandi" aria-labelledby="titolo-comandi">
+          <h2 id="titolo-comandi">Comandi e permessi</h2>
+          <p>In gioco i comandi usano il mondo del giocatore. Dalla console aggiungi <code>--world=nome</code>. Ogni riga riporta il permesso da assegnare al ruolo dell’operatore.</p>
+          <dl class="guide-commands">
+            <div><dt><code>/csxgenerate &lt;pack&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;limite&gt; &lt;seed&gt;</code></dt>
+              <dd>Avvia un’istanza alle coordinate intere indicate. Il limite deve essere positivo e il seed è un intero con segno a 64 bit. <small>Permesso <code>corestructuresx.generate</code></small></dd></div>
+            <div><dt><code>/csxstatus &lt;pack | id | all&gt;</code></dt>
+              <dd>Mostra stato, moduli, uscite aperte e ingombro di un’eventuale posa pendente nel mondo selezionato. <small>Permesso <code>corestructuresx.status</code></small></dd></div>
+            <div><dt><code>/csxpause &lt;id&gt;</code></dt>
+              <dd>Sospende le nuove pose. Una scrittura già iniziata può terminare e la pausa sopravvive al riavvio. <small>Permesso <code>corestructuresx.pause</code></small></dd></div>
+            <div><dt><code>/csxresume &lt;id&gt;</code></dt>
+              <dd>Riabilita la generazione di un’istanza in pausa. <small>Permesso <code>corestructuresx.resume</code></small></dd></div>
+            <div><dt><code>/csxresolve &lt;id&gt; &lt;placed | clear&gt;</code></dt>
+              <dd>Registra l’esito di una posa interrotta dopo l’ispezione dell’intero ingombro. <small>Permesso <code>corestructuresx.resolve</code></small></dd></div>
+          </dl>
+        </section>
+
+        <section id="pack" aria-labelledby="titolo-pack">
+          <h2 id="titolo-pack">Creare un pack</h2>
+          <p>Usa <code>packs/skybridge/</code> nella directory dati del plugin come riferimento. Crea una cartella con un nuovo ID, un <code>pack.json</code> e una sottocartella <code>prefabs/</code>. Il catalogo viene letto all’avvio.</p>
+          <h3>Forma e agganci</h3>
+          <p>Ogni modulo punta a un file Hytale <code>.prefab.json</code> in formato v8. Usa blocchi statici a cella singola, un’ancora nativa a zero e coordinate locali intere a partire da zero. Il catalogo ricava l’ingombro dai blocchi e registra separatamente il punto d’ingresso <code>origin</code> e le uscite <code>connectors</code>.</p>
+          <p>Questo frammento di <code>connectors</code> posiziona l’uscita di una rampa un blocco più in alto dell’ingresso. Il gruppo <code>walkway</code> determina i moduli candidati per la posa successiva.</p>
+          <pre><code>[
+  {
+    "group": "walkway",
+    "position": { "x": 4, "y": 1, "z": 1 },
+    "facing": "EAST"
+  }
+]</code></pre>
+          <h3>Scelta e chiusura</h3>
+          <p>In Skybridge la campata piana ha peso 4 e quella in salita peso 2. Il motore tenta le voci del gruppo in ordine pesato, verifica le collisioni e usa il lookahead per cercare spazio per le uscite successive. Se i candidati falliscono, prova in ordine i gruppi elencati in <code>fallbacks</code>.</p>
+          <p>Di base il motore riserva l’intero ingombro tridimensionale. Per prefab cavi, il campo opzionale <code>doublePassBlockCheck</code> permette di verificare le celle da scrivere quando due volumi si intersecano con un modulo già completato. Pose pendenti e aree in quarantena bloccano sempre il volume.</p>
+          <p>Collega ogni gruppo raggiungibile a un possibile endpoint. I moduli dei <code>closingGroups</code> devono avere <code>connectors: []</code>. Le testate possono superare il limite dei moduli ordinari per risolvere le uscite ancora aperte.</p>
+        </section>
+
+        <section id="recupero" aria-labelledby="titolo-recupero">
+          <h2 id="titolo-recupero">Recupero dopo un’interruzione</h2>
+          <p>Una posa interrotta in stato <code>MUTATING</code> mantiene riservato il volume anche dopo il riavvio. Controlla l’ID, il mondo e l’ingombro con <code>/csxstatus &lt;id&gt;</code>. Ispeziona tutta l’area quando la scrittura è ferma.</p>
+          <dl class="guide-choices">
+            <div><dt>Prefab completo</dt><dd>Confronta l’intera posa con il prefab previsto. Se corrisponde, usa <code>/csxresolve &lt;id&gt; placed</code> per registrare il completamento.</dd></div>
+            <div><dt>Area da ripristinare</dt><dd>Ripristina prima lo stato originale di tutte le celle coinvolte. Poi usa <code>/csxresolve &lt;id&gt; clear</code> per liberare la prenotazione e consentire un nuovo tentativo.</dd></div>
+          </dl>
+          <p>La riconciliazione aggiorna il registro delle istanze. Il ripristino dei blocchi resta un’operazione dell’amministratore. Per un backup coerente arresta il server e conserva insieme mondo, pack e intera directory di stato del plugin.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="wordmark" href="index.html"><img src="assets/brand.png" alt="" width="32" height="32"><span>CoreStructures<span class="brand-x">X</span></span></a>
+      <a href="guida.html">Guida operativa</a>
+      <a href="https://github.com/IceWolf23X/CoreStructuresX-issues/issues">Segnala un problema <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</body>
+</html>
