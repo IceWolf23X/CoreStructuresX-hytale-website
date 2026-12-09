@@ -25,14 +25,18 @@ def exercise(browser, url, steps, width):
     slider = panel.get_by_role("slider")
     jump = panel.locator(".replay-junction")
     expect(slider).to_be_visible(timeout=10_000)
-    expect(panel.locator("[data-field=route]")).to_have_text("Laterale")
-    first = int(slider.input_value()) - 1
-    crossing = steps[first]
-    parent = steps[crossing["parent"]]
-    consumed = next(s for s in parent["children"] if s["id"] == crossing["consumed"])
-    facing = {"NORTH": "SOUTH", "SOUTH": "NORTH", "WEST": "EAST", "EAST": "WEST"}
-    passages = {facing[consumed["facing"]], *(s["facing"] for s in crossing["children"])}
-    assert passages == facing.keys(), f"Initial module {first + 1} has no four-way junction"
+    expect(slider).to_have_value("1")
+    expect(panel.locator(".replay-name")).to_have_text("Ingresso a croce")
+    expect(panel.locator("[data-field=open]")).to_have_text("4")
+    expect(panel.locator("[data-field=route]")).to_have_text("Origine comune")
+    for direction in ("nord", "est", "sud", "ovest"):
+        expect(panel.locator(".replay-doors")).to_contain_text(direction)
+    start = panel.locator(".replay-start")
+    start.click()
+    built_arms = [s for s in steps if s["parent"] == 0]
+    assert len(built_arms) == 4 and all(s["children"] and not s["closing"] for s in built_arms)
+    expect(slider).to_have_value(str(built_arms[-1]["index"] + 1))
+    expect(start).to_have_text("Ingresso a croce")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
     snapshot = panel.locator("canvas").evaluate("c => c.toDataURL()")
@@ -68,6 +72,9 @@ def exercise(browser, url, steps, width):
     labels = {"WEST": "ovest", "NORTH": "nord", "SOUTH": "sud"}
     expect(spine).to_have_text(f"Dorsale verso {labels[heading]}")
     assert any(step["consumed"] == continuation["id"] and not step["closing"] for step in steps)
+    start.click()
+    expect(panel.locator("[data-field=open]")).to_have_text("4")
+    slider.press("End")
     slider.press("Home")
     expect(panel.locator("[data-field=phase]")).to_have_text("Avvio")
     expect(panel.get_by_role("button", name="Modulo precedente")).to_be_disabled()
@@ -98,7 +105,7 @@ def main():
             expect(poster).to_be_visible()
             expect(page.locator(".replay-player")).to_be_hidden()
             poster.click()
-            assert page.url.endswith("/assets/labyrinth-seed4.svg")
+            assert page.url.endswith("/assets/labyrinth-seed61.svg")
             print("Pianta consultabile senza JavaScript")
             browser.close()
         finally:

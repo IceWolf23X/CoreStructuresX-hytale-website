@@ -66,17 +66,17 @@ block get 3 64 0 --world=csx_smoke</code></pre>
 
         <section id="labyrinth" aria-labelledby="titolo-labyrinth">
           <h2 id="titolo-labyrinth">Il dungeon Labyrinth</h2>
-          <p>Dal corpo di guardia segui la galleria principale oppure sali su un’ala laterale. Qui anche un ramo può aprirsi in un incrocio a quattro vie. Un ingresso e tre uscite collegano il crocevia a gallerie, stanze e altri crocevia.</p>
-          <p>Nel pack puoi riconoscere lo scriptorium dalle nicchie di lettura disposte a coppie. Nel deambulatorio il passaggio gira attorno a un nucleo di pietra. La cripta termina in una navata con nicchie sfalsate. Nel replay passa dalla pianta XZ alla vista 3D per vedere quale percorso passa sopra l’altro al cavalcavia.</p>
+          <p>Le coordinate di generazione indicano il centro della sala iniziale. Le quattro porte si trovano a nove blocchi dal centro, una per punto cardinale. Nel replay del seed 61 la porta est apre sulla dorsale. A nord inizia una scala, a sud un portico e a ovest una galleria processionale. Anche queste ali possono aprirsi in altri incroci a quattro vie.</p>
+          <p>Nel replay puoi riconoscere lo scriptorium dalle nicchie di lettura disposte a coppie. Nel deambulatorio il passaggio gira attorno a un nucleo di pietra. La cripta termina in una navata con nicchie sfalsate. Usa lo zoom sulla posa per distinguere i pavimenti e leggere i cambi di quota delle scale.</p>
           <figure class="dungeon-map">
-            <a href="assets/labyrinth-seed4.svg"><img src="assets/labyrinth-seed4.svg" alt="Pianta dei pavimenti del dungeon del seed 4, con le svolte della dorsale, quattro crocevia laterali e ali a più quote."></a>
-            <figcaption>Seed 4, pavimenti da Y 89 a Y 109. Il nord è in alto. I colori passano dal blu alle quote inferiori al giallo a quelle superiori. <a href="assets/labyrinth-seed4.svg">Apri la pianta</a> · <a href="index.html#replay">Segui il replay</a></figcaption>
+            <a href="assets/labyrinth-seed61.svg"><img src="assets/labyrinth-seed61.svg" alt="Pianta del seed 61 con l’ingresso a croce cerchiato in bianco, la dorsale e sei incroci sulle ali laterali."></a>
+            <figcaption>Il cerchio bianco indica la partenza. Il nord è in alto. I colori passano dal blu a Y 93 al giallo a Y 111. <a href="assets/labyrinth-seed61.svg">Apri la pianta</a> · <a href="index.html#replay">Segui il replay</a></figcaption>
           </figure>
-          <p>Per ricreare la struttura del replay, genera il seed 4 in un mondo vuoto dall’origine (0, 96, 0). I 27 moduli ordinari della dorsale e i 69 delle ali raggiungono il limite di 96. La dorsale svolta cinque volte a sinistra e quattro a destra, scende fino a Y 89 e presenta anche un tratto in salita.</p>
+          <p>Per ricreare il replay, genera il seed 61 in un mondo vuoto dall’origine (0, 96, 0). Oltre alla sala iniziale, il braccio est produce 52 moduli ordinari comprese le sue diramazioni. Dal braccio nord ne nascono 20, da sud 7 e da ovest 16. La dorsale svolta, sale e scende, con cinque collegamenti consecutivi verso ovest.</p>
           <pre><code>world add csx_labyrinth --gen=Void
-csxgenerate labyrinth 0 96 0 96 4 --world=csx_labyrinth
+csxgenerate labyrinth 0 96 0 96 61 --world=csx_labyrinth
 csxstatus labyrinth --world=csx_labyrinth</code></pre>
-          <p>Nel simulatore le ultime nove paratie portano il totale a 105. Controlla lo stato <code>COMPLETED</code> e <code>open=0</code>. Per ripetere una prova da 1.024 moduli ordinari, imposta il limite a <code>1024</code> e usa un mondo vuoto separato per ciascun seed.</p>
+          <p>Nel simulatore, dopo i 96 moduli ordinari, le ultime undici paratie portano il totale a 107. Controlla lo stato <code>COMPLETED</code> e <code>open=0</code>. Per ripetere una prova da 1.024 moduli ordinari, imposta il limite a <code>1024</code> e usa un mondo vuoto separato per ciascun seed.</p>
         </section>
 
         <section id="comandi" aria-labelledby="titolo-comandi">

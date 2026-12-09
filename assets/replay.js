@@ -42,6 +42,7 @@
     const next = panel.querySelector(".replay-next");
     const play = panel.querySelector(".replay-play");
     const zoom = panel.querySelector(".replay-zoom");
+    const startButton = panel.querySelector(".replay-start");
     const jump = panel.querySelector(".replay-junction");
     const spineButton = panel.querySelector(".replay-spine");
     const viewButtons = panel.querySelectorAll("[data-view]");
@@ -51,6 +52,11 @@
     const opposite = {EAST: "WEST", WEST: "EAST", NORTH: "SOUTH", SOUTH: "NORTH"};
     const directions = {EAST: "est", WEST: "ovest", NORTH: "nord", SOUTH: "sud", UP: "l’alto", DOWN: "il basso"};
     const list = new Intl.ListFormat("it");
+    const rootDoors = new Set(steps[0].children.map(socket => socket.facing));
+    const firstRooms = steps.filter(step => step.parent === 0 && !step.closing);
+    const fourArms = firstRooms.length === 4 && Object.keys(opposite).every(face => rootDoors.has(face));
+    const armsStep = firstRooms.at(-1)?.index;
+    startButton.hidden = !fourArms;
     const arrival = [];
     for (const step of steps) {
       const exits = steps[step.parent]?.children;
@@ -85,7 +91,7 @@
     function showStep(index, announce = false) {
       at = index;
       const step = steps[at];
-      const name = names[step.prefab] || step.prefab.replaceAll("_", " ");
+      const name = at === 0 && fourArms ? "Ingresso a croce" : names[step.prefab] || step.prefab.replaceAll("_", " ");
       const progress = `Modulo ${at + 1} di ${steps.length}`;
       const phase = step.closing ? "Chiusura" : at === 0 ? "Avvio" : "Espansione";
       const from = opposite[arrival[at]];
@@ -99,7 +105,7 @@
       panel.querySelector(".replay-prefab").textContent = step.prefab;
       panel.querySelector(".replay-doors").textContent = doors;
       panel.querySelector('[data-field="phase"]').textContent = phase;
-      panel.querySelector('[data-field="route"]').textContent = onMainRoute[at] ? "Principale" : "Laterale";
+      panel.querySelector('[data-field="route"]').textContent = at === 0 ? "Origine comune" : onMainRoute[at] ? "Principale" : "Laterale";
       panel.querySelector('[data-field="height"]').textContent = `Y ${step.entrance[1]}`;
       panel.querySelector('[data-field="open"]').textContent = String(step.open);
       range.value = String(at + 1);
@@ -107,6 +113,11 @@
       range.setAttribute("aria-valuetext", `${progress}, ${name}`);
       prev.disabled = at === 0;
       next.disabled = at === steps.length - 1;
+      zoom.hidden = at === 0;
+      if (fourArms) {
+        startButton.textContent = at === 0 ? "Segui i quattro bracci" : "Ingresso a croce";
+        startButton.setAttribute("aria-label", `${startButton.textContent}, vai al modulo ${at === 0 ? armsStep + 1 : 1}`);
+      }
       jump.hidden = !junctions.length;
       jump.disabled = junctions.length === 1 && at === junctions[0];
       if (junctions.length) jump.setAttribute("aria-label", `Incrocio laterale, vai al modulo ${nextCrossing() + 1}`);
@@ -138,6 +149,7 @@
     }
     prev.addEventListener("click", () => selectStep(at - 1, true));
     next.addEventListener("click", () => selectStep(at + 1, true));
+    startButton.addEventListener("click", () => selectStep(at === 0 ? armsStep : 0, true));
     jump.addEventListener("click", () => selectStep(nextCrossing(), true));
     if (spine) spineButton.addEventListener("click", () => selectStep(spine.index, true));
     range.addEventListener("input", () => selectStep(Number(range.value) - 1, false));
@@ -164,9 +176,7 @@
 
     player.hidden = false;
     try {
-      // Wait until at least two arms of the first crossroads have been placed.
-      const preview = junctions.find(index => steps.slice(0, index).filter(step => step.parent === junctions[0]).length >= 2);
-      showStep(preview ?? junctions[0] ?? 0);
+      showStep(0);
       updatePlayButton();
       poster.hidden = true;
     } catch (error) {

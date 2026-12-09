@@ -196,7 +196,7 @@
     ctx.fillStyle = "rgba(4,11,18,0.38)"; ctx.fill();
   }
 
-  function markers(ctx, sockets, replayOrigin, cam, plan) {
+  function markers(ctx, sockets, replayOrigin, cam, plan, labelDoors) {
     const radius = Math.max(2.6, Math.min(5.5, cam.scale * 0.4));
     for (const socket of sockets) {
       const p = socket.position, d = faces[socket.facing];
@@ -208,6 +208,15 @@
       ctx.fillStyle = "#ffca7b"; ctx.strokeStyle = "#5f411e"; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(x, y - radius); ctx.lineTo(x + radius, y);
       ctx.lineTo(x, y + radius); ctx.lineTo(x - radius, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (labelDoors) {
+        const [uDir, vDir] = project(...d, plan);
+        const margin = (radius + 9) / Math.hypot(uDir, vDir);
+        const label = {NORTH: "N", SOUTH: "S", EAST: "E", WEST: "O"}[socket.facing];
+        const tx = x + uDir * margin, ty = y + vDir * margin;
+        ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 3; ctx.strokeStyle = "#172333"; ctx.strokeText(label, tx, ty);
+        ctx.fillStyle = "#ffe1aa"; ctx.fillText(label, tx, ty);
+      }
     }
   }
 
@@ -251,7 +260,7 @@
       }
       layer.putImageData(frame, 0, 0);
       ctx.drawImage(buffer, 0, 0, width, height);
-      markers(ctx, list[step].sockets, replay.origin, cam, plan);
+      markers(ctx, list[step].sockets, replay.origin, cam, plan, step === 0);
     }
 
     function redraw() {

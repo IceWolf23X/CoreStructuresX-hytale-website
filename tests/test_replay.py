@@ -1,4 +1,5 @@
 """Cross-check the published replay, cutaway meshes and guide map offline."""
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -37,9 +38,9 @@ class ReplayTest(unittest.TestCase):
 
     def test_socket_ledger(self):
         self.assertEqual((self.replay["pack"], self.replay["seed"], self.replay["cap"]),
-                         ("labyrinth", 4, 96))
+                         ("labyrinth", 61, 96))
         steps = self.replay["steps"]
-        self.assertEqual(len(steps), 105)
+        self.assertEqual(len(steps), 107)
         seen, pending = set(), {}
         for index, step in enumerate(steps):
             with self.subTest(step=index):
@@ -65,6 +66,37 @@ class ReplayTest(unittest.TestCase):
                 self.assertEqual(step["open"], len(pending))
         self.assertFalse(pending)
 
+    def test_four_cardinal_arms_grow_from_the_same_center(self):
+        steps = self.replay["steps"]
+        first = steps[0]
+        center = first["entrance"]
+        doors = {s["facing"]: s for s in first["children"]}
+        self.assertEqual(first["open"], 4)
+        self.assertEqual(set(doors), set(DIRECTIONS))
+        children = {s["consumed"]: s for s in steps if s["parent"] == 0}
+        self.assertEqual(set(children), {s["id"] for s in doors.values()})
+        for face, direction in DIRECTIONS.items():
+            with self.subTest(face=face):
+                door = doors[face]
+                self.assertEqual(door["position"], [p + 9 * d for p, d in zip(center, direction)])
+                attached = children[door["id"]]
+                self.assertFalse(attached["closing"])
+                self.assertTrue(attached["children"])
+        directions_by_socket = {door["id"]: face for face, door in doors.items()}
+        arms = {}
+        ordinary = Counter()
+        for step in steps[1:]:
+            parent = step["parent"]
+            face = directions_by_socket[step["consumed"]] if parent == 0 else arms[parent]
+            arms[step["index"]] = face
+            if not step["closing"]:
+                ordinary[face] += 1
+        self.assertEqual(ordinary, {"EAST": 52, "NORTH": 20, "SOUTH": 7, "WEST": 16})
+        svg = ET.parse(ASSETS / "labyrinth-seed61.svg")
+        ring = svg.find(".//{*}g[@id='start']/{*}circle")
+        self.assertIsNotNone(ring)
+        self.assertEqual((float(ring.attrib["cx"]), float(ring.attrib["cy"])), (center[0] + .5, center[2] + .5))
+
     def test_interactive_landmarks_are_in_the_recorded_structure(self):
         steps = self.replay["steps"]
         consumed = {step["consumed"]: step for step in steps[1:]}
@@ -85,7 +117,7 @@ class ReplayTest(unittest.TestCase):
                 sides.update(DIRECTIONS[s["facing"]] for s in exits)
                 if sides == set(DIRECTIONS.values()):
                     crosses.append(step["index"])
-        self.assertTrue(crosses, "The preview needs an actual secondary four-way crossing")
+        self.assertTrue(crosses, "The lateral-junction shortcut needs an actual four-way crossing")
         self.assertIn("WEST", straights, "The tour needs a sustained westbound main route")
 
     def test_mesh_rectangles(self):
@@ -113,7 +145,7 @@ class ReplayTest(unittest.TestCase):
                 tiles.update(cells)
 
         guide = set()
-        for level in ET.parse(ASSETS / "labyrinth-seed4.svg").findall(".//{*}g"):
+        for level in ET.parse(ASSETS / "labyrinth-seed61.svg").findall(".//{*}g"):
             group_id = level.get("id", "")
             if group_id.startswith("floor-"):
                 y = int(group_id.removeprefix("floor-"))
@@ -122,7 +154,7 @@ class ReplayTest(unittest.TestCase):
                     self.assertEqual(MAP_RUN.sub("", commands), "", "Unexpected map path encoding")
                     for x, z, width in MAP_RUN.findall(commands):
                         guide.update((int(x) + i, y, int(z)) for i in range(int(width)))
-        self.assertEqual(len(guide), 9293)
+        self.assertEqual(len(guide), 11413)
         self.assertEqual(tiles, guide)
 
 
