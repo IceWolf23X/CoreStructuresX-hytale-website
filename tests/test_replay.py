@@ -42,6 +42,9 @@ class ReplayTest(unittest.TestCase):
         steps = self.replay["steps"]
         self.assertEqual(len(steps), 200)
         self.assertEqual(sum(step["closing"] for step in steps), 4)
+        origin = " ".join(str(v) for v in self.replay["origin"])
+        command = f"csxgenerate labyrinth {origin} {self.replay['cap']} {self.replay['seed']} --world=csx_labyrinth"
+        self.assertIn(command, (ASSETS.parent / "guida.html").read_text(encoding="utf-8"))
         seen, pending = set(), {}
         for index, step in enumerate(steps):
             with self.subTest(step=index):
