@@ -1,0 +1,107 @@
+"""Cross-check the published seed-0 replay, cutaway meshes and guide map offline."""
+import json
+from pathlib import Path
+import re
+import unittest
+import xml.etree.ElementTree as ET
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+DIRECTIONS = {"NORTH": (0, 0, -1), "SOUTH": (0, 0, 1),
+              "WEST": (-1, 0, 0), "EAST": (1, 0, 0)}
+MAP_RUN = re.compile(r"M(-?\d+) (-?\d+)h(\d+)v1h-\3z")
+
+
+def floor_cells(step, mesh):
+    """Transform local floor voxels around the prefab's native rotated minimum."""
+    dx, dy, dz = step["pasteMin"]
+    width, _, depth = mesh["size"]
+    for role, normal, x0, y0, z0, x1, _, z1 in mesh["quads"]:
+        if (role, normal) != (0, 2):  # Upper face of a walkable floor voxel
+            continue
+        for x in range(x0, x1):
+            for z in range(z0, z1):
+                rx, rz = {
+                    "NONE": (x, z),
+                    "CLOCKWISE_90": (depth - 1 - z, x),
+                    "CLOCKWISE_180": (width - 1 - x, depth - 1 - z),
+                    "COUNTERCLOCKWISE_90": (z, width - 1 - x),
+                }[step["rotation"]]
+                yield dx + rx, dy + y0 - 1, dz + rz
+
+
+class ReplayTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.replay = json.loads((ASSETS / "labyrinth-replay.json").read_text())
+        cls.geometry = json.loads((ASSETS / "labyrinth-geometry.json").read_text())
+
+    def test_seed_zero_socket_ledger(self):
+        self.assertEqual((self.replay["pack"], self.replay["seed"], self.replay["cap"]),
+                         ("labyrinth", 0, 64))
+        steps = self.replay["steps"]
+        self.assertEqual(len(steps), 66)
+        seen, pending = set(), {}
+        for index, step in enumerate(steps):
+            with self.subTest(step=index):
+                self.assertEqual(step["index"], index)
+                self.assertEqual(step["closing"], index >= self.replay["cap"])
+                if index == 0:
+                    self.assertIsNone(step["consumed"])
+                    self.assertEqual(step["parent"], -1)
+                    self.assertEqual(step["entrance"], self.replay["origin"])
+                else:
+                    self.assertIn(step["consumed"], pending)
+                    parent, socket = pending.pop(step["consumed"])
+                    self.assertEqual(step["parent"], parent)
+                    direction = DIRECTIONS[socket["facing"]]
+                    entrance = [p + d for p, d in zip(socket["position"], direction)]
+                    self.assertEqual(step["entrance"], entrance)
+                if step["closing"]:
+                    self.assertEqual(step["children"], [])
+                for child in step["children"]:
+                    self.assertNotIn(child["id"], seen)
+                    seen.add(child["id"])
+                    pending[child["id"]] = (index, child)
+                self.assertEqual(step["open"], len(pending))
+        self.assertFalse(pending)
+
+    def test_mesh_rectangles(self):
+        self.assertEqual(self.geometry["version"], 1)
+        for name, mesh in self.geometry["templates"].items():
+            with self.subTest(prefab=name):
+                self.assertTrue(mesh["quads"])
+                for role, normal, *corners in mesh["quads"]:
+                    self.assertIn(role, (0, 1))  # Floor or wall
+                    self.assertIn(abs(normal), (1, 2, 3))
+                    self.assertEqual(len(corners), 6)
+                    for axis, (lo, hi, size) in enumerate(zip(corners[:3], corners[3:], mesh["size"]), 1):
+                        self.assertTrue(0 <= lo <= hi <= size)
+                        self.assertEqual(lo == hi, axis == abs(normal))
+
+    def test_transformed_floors_match_guide_map(self):
+        tiles = set()
+        for step in self.replay["steps"]:
+            with self.subTest(step=step["index"], prefab=step["prefab"]):
+                cells = set(floor_cells(step, self.geometry["templates"][step["prefab"]]))
+                self.assertIn(tuple(step["entrance"]), cells)
+                for socket in step["children"]:
+                    self.assertIn(tuple(socket["position"]), cells)
+                self.assertTrue(tiles.isdisjoint(cells), "Modules share walkable floor voxels")
+                tiles.update(cells)
+
+        guide = set()
+        for level in ET.parse(ASSETS / "labyrinth-seed0.svg").findall(".//{*}g"):
+            group_id = level.get("id", "")
+            if group_id.startswith("floor-"):
+                y = int(group_id.removeprefix("floor-"))
+                for path in level.findall("{*}path"):
+                    commands = path.attrib["d"]
+                    self.assertEqual(MAP_RUN.sub("", commands), "", "Unexpected map path encoding")
+                    for x, z, width in MAP_RUN.findall(commands):
+                        guide.update((int(x) + i, y, int(z)) for i in range(int(width)))
+        self.assertEqual(len(guide), 4581)
+        self.assertEqual(tiles, guide)
+
+
+if __name__ == "__main__":
+    unittest.main()

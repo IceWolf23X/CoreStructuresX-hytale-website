@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c101b">
-  <meta name="description" content="CoreStructuresX per Hytale genera strutture 3D collegando prefab nativi. Esplora il replay del pack Skybridge, i test del motore e la guida operativa.">
+  <meta name="description" content="CoreStructuresX per Hytale genera strutture 3D collegando prefab nativi. Esplora il replay del dungeon Labyrinth, i test del motore e la guida operativa.">
   <title>CoreStructuresX per Hytale · Generazione modulare 3D</title>
   <link rel="icon" href="assets/brand.png">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="assets/replay.css">
+  <script defer src="assets/labyrinth-view.js"></script>
   <script defer src="assets/replay.js"></script>
 </head>
 <body>
@@ -30,15 +31,15 @@
           <h1 id="hero-title">Generazione<br><em>modulare</em><br>per Hytale<span class="title-dot">.</span></h1>
           <p class="hero-summary">Collega prefab nativi in strutture tridimensionali. Definisci i connettori e i gruppi del pack, scegli un seed e lascia al motore il controllo degli ingombri e delle chiusure.</p>
           <div class="hero-actions">
-            <a class="action action-primary" href="guida.html#prima-struttura">Crea una struttura <span aria-hidden="true">→</span></a>
+            <a class="action action-primary" href="guida.html#labyrinth">Crea il dungeon <span aria-hidden="true">→</span></a>
             <a class="action action-secondary" href="#replay"><span class="play-icon" aria-hidden="true"></span>Esplora il replay</a>
           </div>
         </div>
         <figure class="hero-scene">
           <div class="scene-space">
-            <img class="scene-art" src="assets/skybridge.webp" alt="Illustrazione isometrica di campate e torri modulari su isole sospese" fetchpriority="high">
+            <img class="scene-art" src="assets/labyrinth.webp" alt="Illustrazione di un dungeon di pietra su due livelli. Una scala a gomito sale sopra una galleria ad arco." fetchpriority="high">
           </div>
-          <figcaption class="scene-caption"><span class="caption-line"></span><span>CoreStructuresX</span> <span class="caption-divider">/</span> Illustrazione del port</figcaption>
+          <figcaption class="scene-caption"><span class="caption-line"></span><span>Labyrinth</span> <span class="caption-divider">/</span> Illustrazione del pack</figcaption>
         </figure>
       </div>
     </section>
@@ -46,11 +47,52 @@
     <section class="replay-section" id="replay" aria-labelledby="replay-title">
       <div class="container">
         <div class="section-intro replay-intro">
-          <div><p class="section-kicker">Pack di esempio</p><h2 id="replay-title">Il ponte, modulo per modulo.</h2></div>
-          <p>Segui il replay geometrico di Skybridge con seed <strong>7</strong> e limite di <strong>12</strong> moduli. La testata finale chiude l’ultimo connettore.</p>
+          <div><p class="section-kicker">Pack di esempio</p><h2 id="replay-title">Labyrinth, modulo per modulo.</h2></div>
+          <p>Segui le svolte, le diramazioni e le scale del dungeon generato dal seed <strong>0</strong>. Dopo <strong>64 moduli ordinari</strong>, due paratie chiudono le ultime uscite.</p>
         </div>
-        <div data-csx-replay></div>
-        <noscript><p>La simulazione termina con 13 moduli, incluso l’endpoint di chiusura, e zero connettori aperti. Attiva JavaScript per esplorare i singoli passaggi.</p></noscript>
+        <div data-csx-replay>
+          <figure class="replay-poster">
+            <img src="assets/labyrinth-seed0.svg" width="802" height="204" alt="Pianta completa del seed 0. Le diramazioni si sviluppano ai lati del percorso principale a quote diverse.">
+            <figcaption><a href="assets/labyrinth-seed0.svg">Apri la pianta completa</a> · 66 moduli, zero uscite aperte</figcaption>
+          </figure>
+          <div class="replay-player" hidden>
+            <div class="replay-toolbar">
+              <p>Labyrinth <span>/ Seed 0</span></p>
+              <div class="replay-views" role="group" aria-label="Vista del dungeon">
+                <button type="button" data-view="iso" aria-pressed="true">Vista 3D</button>
+                <button type="button" data-view="plan" aria-pressed="false">Pianta XZ</button>
+              </div>
+            </div>
+            <div class="replay-layout">
+              <figure class="replay-scene">
+                <canvas role="img" aria-label="Sezione isometrica del dungeon Labyrinth"></canvas>
+                <figcaption class="replay-legend">
+                  <span><i class="legend-stone"></i>Dungeon</span>
+                  <span><i class="legend-current"></i>Ultima posa</span>
+                  <span><i class="legend-open"></i>Uscite aperte</span>
+                </figcaption>
+              </figure>
+              <aside class="replay-info" aria-label="Dettagli della posa">
+                <p class="replay-progress"></p>
+                <h3 class="replay-name"></h3>
+                <code class="replay-prefab"></code>
+                <dl>
+                  <div><dt>Fase</dt><dd data-field="phase"></dd></div>
+                  <div><dt>Percorso</dt><dd data-field="route"></dd></div>
+                  <div><dt>Quota ingresso</dt><dd data-field="height"></dd></div>
+                  <div><dt>Uscite aperte</dt><dd data-field="open"></dd></div>
+                </dl>
+              </aside>
+              <div class="replay-controls" role="group" aria-label="Riproduzione">
+                <button type="button" class="replay-play"><span class="replay-symbol" aria-hidden="true"></span><span class="replay-play-label">Riproduci</span></button>
+                <button type="button" class="replay-prev" aria-label="Modulo precedente">←</button>
+                <input class="replay-range" type="range" min="1" step="1" aria-label="Modulo del replay">
+                <button type="button" class="replay-next" aria-label="Modulo successivo">→</button>
+              </div>
+            </div>
+          </div>
+          <span class="replay-sr" role="status" aria-atomic="true"></span>
+        </div>
       </div>
     </section>
 
