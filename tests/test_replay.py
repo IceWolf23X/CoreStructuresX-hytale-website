@@ -38,9 +38,10 @@ class ReplayTest(unittest.TestCase):
 
     def test_socket_ledger(self):
         self.assertEqual((self.replay["pack"], self.replay["seed"], self.replay["cap"]),
-                         ("labyrinth", 61, 96))
+                         ("labyrinth", 61, 196))
         steps = self.replay["steps"]
-        self.assertEqual(len(steps), 107)
+        self.assertEqual(len(steps), 200)
+        self.assertEqual(sum(step["closing"] for step in steps), 4)
         seen, pending = set(), {}
         for index, step in enumerate(steps):
             with self.subTest(step=index):
@@ -91,7 +92,7 @@ class ReplayTest(unittest.TestCase):
             arms[step["index"]] = face
             if not step["closing"]:
                 ordinary[face] += 1
-        self.assertEqual(ordinary, {"EAST": 52, "NORTH": 20, "SOUTH": 7, "WEST": 16})
+        self.assertEqual(ordinary, {"EAST": 138, "NORTH": 25, "SOUTH": 7, "WEST": 25})
         svg = ET.parse(ASSETS / "labyrinth-seed61.svg")
         ring = svg.find(".//{*}g[@id='start']/{*}circle")
         self.assertIsNotNone(ring)
@@ -122,6 +123,9 @@ class ReplayTest(unittest.TestCase):
 
     def test_mesh_rectangles(self):
         self.assertEqual(self.geometry["version"], 1)
+        used = {step["prefab"] for step in self.replay["steps"]}
+        self.assertEqual(set(self.geometry["templates"]), used)
+        self.assertEqual(len(used), 49)
         for name, mesh in self.geometry["templates"].items():
             with self.subTest(prefab=name):
                 self.assertTrue(mesh["quads"])
@@ -154,7 +158,8 @@ class ReplayTest(unittest.TestCase):
                     self.assertEqual(MAP_RUN.sub("", commands), "", "Unexpected map path encoding")
                     for x, z, width in MAP_RUN.findall(commands):
                         guide.update((int(x) + i, y, int(z)) for i in range(int(width)))
-        self.assertEqual(len(guide), 11413)
+        self.assertEqual(len(guide), 24520)
+        self.assertEqual((min(y for _, y, _ in guide), max(y for _, y, _ in guide)), (93, 113))
         self.assertEqual(tiles, guide)
 
 

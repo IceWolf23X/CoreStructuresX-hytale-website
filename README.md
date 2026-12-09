@@ -1,6 +1,6 @@
 # CoreStructuresX per Hytale
 
-Sito pubblico del port di CoreStructuresX. La home raccoglie il replay interattivo di Labyrinth (seed 61, ingresso a quattro porte, 96 moduli ordinari e undici chiusure), i risultati delle simulazioni e lo stato delle verifiche. La guida descrive l’installazione su Hytale Server 0.7.7, i comandi e il recupero di un’istanza.
+Sito pubblico del port di CoreStructuresX. La home raccoglie il replay interattivo di Labyrinth (seed 61, ingresso a quattro porte, 196 moduli ordinari e quattro paratie), i risultati delle simulazioni e lo stato delle verifiche. La guida descrive l’installazione su Hytale Server 0.7.7, i comandi e il recupero di un’istanza.
 
 Il sito è statico. Per consultarlo in locale esegui `python3 -m http.server 3000` da questa directory. GitHub Pages serve i file dalla radice di `main`.
 

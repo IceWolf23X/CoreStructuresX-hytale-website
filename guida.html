@@ -69,14 +69,14 @@ block get 3 64 0 --world=csx_smoke</code></pre>
           <p>Le coordinate di generazione indicano il centro della sala iniziale. Le quattro porte si trovano a nove blocchi dal centro, una per punto cardinale. Nel replay del seed 61 la porta est apre sulla dorsale. A nord inizia una scala, a sud un portico e a ovest una galleria processionale. Anche queste ali possono aprirsi in altri incroci a quattro vie.</p>
           <p>Nel replay puoi riconoscere lo scriptorium dalle nicchie di lettura disposte a coppie. Nel deambulatorio il passaggio gira attorno a un nucleo di pietra. La cripta termina in una navata con nicchie sfalsate. Usa lo zoom sulla posa per distinguere i pavimenti e leggere i cambi di quota delle scale.</p>
           <figure class="dungeon-map">
-            <a href="assets/labyrinth-seed61.svg"><img src="assets/labyrinth-seed61.svg" alt="Pianta del seed 61 con l’ingresso a croce cerchiato in bianco, la dorsale e sei incroci sulle ali laterali."></a>
-            <figcaption>Il cerchio bianco indica la partenza. Il nord è in alto. I colori passano dal blu a Y 93 al giallo a Y 111. <a href="assets/labyrinth-seed61.svg">Apri la pianta</a> · <a href="index.html#replay">Segui il replay</a></figcaption>
+            <a href="assets/labyrinth-seed61.svg"><img src="assets/labyrinth-seed61.svg" alt="Pianta del seed 61 con l’ingresso a croce cerchiato in bianco, la dorsale e dodici incroci sulle ali laterali."></a>
+            <figcaption>Il cerchio bianco indica la partenza. Il nord è in alto. I colori passano dal blu a Y 93 al giallo a Y 113. <a href="assets/labyrinth-seed61.svg">Apri la pianta</a> · <a href="index.html#replay">Segui il replay</a></figcaption>
           </figure>
-          <p>Per ricreare il replay, genera il seed 61 in un mondo vuoto dall’origine (0, 96, 0). Oltre alla sala iniziale, il braccio est produce 52 moduli ordinari comprese le sue diramazioni. Dal braccio nord ne nascono 20, da sud 7 e da ovest 16. La dorsale svolta, sale e scende, con cinque collegamenti consecutivi verso ovest.</p>
+          <p>Per ricreare il replay, genera il seed 61 in un mondo vuoto dall’origine (0, 96, 0). Oltre alla sala iniziale, il braccio est produce 138 moduli ordinari comprese le sue diramazioni. Dai bracci nord e ovest ne nascono 25 ciascuno, da sud 7. La dorsale svolta, sale e scende, con quattordici collegamenti consecutivi verso ovest.</p>
           <pre><code>world add csx_labyrinth --gen=Void
-csxgenerate labyrinth 0 96 0 96 61 --world=csx_labyrinth
+csxgenerate labyrinth 0 96 0 196 61 --world=csx_labyrinth
 csxstatus labyrinth --world=csx_labyrinth</code></pre>
-          <p>Nel simulatore, dopo i 96 moduli ordinari, le ultime undici paratie portano il totale a 107. Controlla lo stato <code>COMPLETED</code> e <code>open=0</code>. Per ripetere una prova da 1.024 moduli ordinari, imposta il limite a <code>1024</code> e usa un mondo vuoto separato per ciascun seed.</p>
+          <p>Nel simulatore, dopo i 196 moduli ordinari, le ultime quattro paratie portano il totale a 200. Controlla lo stato <code>COMPLETED</code> e <code>open=0</code>. Per ripetere una prova da 1.024 moduli ordinari, imposta il limite a <code>1024</code> e usa un mondo vuoto separato per ciascun seed.</p>
         </section>
 
         <section id="comandi" aria-labelledby="titolo-comandi">

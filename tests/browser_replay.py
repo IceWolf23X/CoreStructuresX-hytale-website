@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 from shutil import which
 from threading import Thread
 
@@ -16,6 +17,17 @@ class StaticSite(SimpleHTTPRequestHandler):
         pass
 
 
+def expect_step(panel, slider, steps, number):
+    step = steps[number - 1]
+    progress = f"Modulo {number} di {len(steps)}"
+    expect(slider).to_have_value(str(number))
+    expect(slider).to_have_attribute("aria-valuetext", re.compile(rf"^{progress},"))
+    expect(panel.locator(".replay-progress")).to_have_text(progress)
+    expect(panel.locator(".replay-prefab")).to_have_text(step["prefab"])
+    expect(panel.locator("[data-field=height]")).to_have_text(f"Y {step['entrance'][1]}")
+    expect(panel.locator("[data-field=open]")).to_have_text(str(step["open"]))
+
+
 def exercise(browser, url, steps, width):
     page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     errors = []
@@ -25,7 +37,8 @@ def exercise(browser, url, steps, width):
     slider = panel.get_by_role("slider")
     jump = panel.locator(".replay-junction")
     expect(slider).to_be_visible(timeout=10_000)
-    expect(slider).to_have_value("1")
+    expect(slider).to_have_attribute("max", str(len(steps)))
+    expect_step(panel, slider, steps, 1)
     expect(panel.locator(".replay-name")).to_have_text("Ingresso a croce")
     expect(panel.locator("[data-field=open]")).to_have_text("4")
     expect(panel.locator("[data-field=route]")).to_have_text("Origine comune")
@@ -51,10 +64,24 @@ def exercise(browser, url, steps, width):
     expect(plan).to_have_attribute("aria-pressed", "true")
     assert snapshot != panel.locator("canvas").evaluate("c => c.toDataURL()")
 
+    box = slider.bounding_box()
+    slider.click(position={"x": box["width"] / 2, "y": box["height"] / 2})
+    middle = int(slider.input_value())
+    assert abs(middle - len(steps) / 2) <= 2, middle
+    expect_step(panel, slider, steps, middle)
     slider.press("End")
+    expect_step(panel, slider, steps, len(steps))
     expect(panel.locator("[data-field=phase]")).to_have_text("Chiusura")
-    expect(panel.locator("[data-field=open]")).to_have_text("0")
-    expect(panel.get_by_role("button", name="Modulo successivo")).to_be_disabled()
+    next_step = panel.get_by_role("button", name="Modulo successivo")
+    expect(next_step).to_be_disabled()
+    panel.get_by_role("button", name="Modulo precedente").click()
+    expect_step(panel, slider, steps, len(steps) - 1)
+    next_step.click()
+    expect_step(panel, slider, steps, len(steps))
+    iso = panel.get_by_role("button", name="Vista 3D")
+    iso.click()
+    expect(iso).to_have_attribute("aria-pressed", "true")
+    expect_step(panel, slider, steps, len(steps))
     jump.click()
     expect(panel.locator("[data-field=route]")).to_have_text("Laterale")
     step = steps[int(slider.input_value()) - 1]
@@ -84,6 +111,13 @@ def exercise(browser, url, steps, width):
     expect(slider).not_to_have_value("2", timeout=3500)
     panel.get_by_role("button", name="Pausa replay").click()
     expect(panel.get_by_role("button", name="Riproduci replay")).to_be_visible()
+    page.get_by_role("navigation", name="Navigazione principale").get_by_role("link", name="Guida").click()
+    expect(page).to_have_url(re.compile(r"/guida\.html$"))
+    guide_map = page.get_by_role("link", name="Apri la pianta", exact=True)
+    expect(guide_map).to_have_attribute("href", "assets/labyrinth-seed61.svg")
+    page.get_by_role("link", name="Segui il replay").click()
+    expect(page).to_have_url(url + "#replay")
+    expect_step(panel, slider, steps, 1)
     assert not errors, errors
     page.close()
 
