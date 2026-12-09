@@ -47,7 +47,7 @@
           </ol>
           <pre><code>java -jar HytaleServer.jar --assets Assets.zip --disable-sentry</code></pre>
           <p>Al primo avvio il plugin pubblica Skybridge e Labyrinth nella libreria dei pack. Ogni istanza conserva l’impronta dei prefab con cui è partita. Per un backup coerente salva insieme il mondo, <code>state/</code>, le revisioni in <code>packs/.revisions/</code> e gli ID attivi in <code>packs/.active/</code>.</p>
-          <p>Il validatore del server 0.7.7 ha caricato gli asset del plugin. Una seconda JVM ha riletto entità e inventario da una colonna del provider Indexed. Una prova separata ha verificato il salvataggio dell’entità su RocksDB. Per verificare anche la generazione nel mondo, dalla radice del progetto esegui il collaudo con il JDK 25 e gli asset ufficiali.</p>
+          <p>Il collaudo su Hytale 0.7.7 con gli asset ufficiali ha verificato la generazione di Skybridge e Labyrinth e la rilettura di blocchi, entità e inventario dopo il riavvio. Dalla radice del progetto puoi ripetere la prova con il JDK 25.</p>
           <pre><code>python3 scripts/live-smoke.py --server /percorso/HytaleServer.jar \
   --assets /percorso/Assets.zip \
   --plugin hytale/target/corestructuresx-hytale-0.1.0-SNAPSHOT.jar \
@@ -65,6 +65,14 @@ csxstatus skybridge --world=csx_smoke</code></pre>
           <pre><code>block get 0 64 0 --world=csx_smoke
 block get 3 64 0 --world=csx_smoke</code></pre>
           <p>Entrambe le celle devono contenere <code>Rock_Stone</code>. Per provare la persistenza arresta il server con <code>stop</code>, riavvialo nella stessa directory e ripeti il controllo dello stato e dei blocchi.</p>
+          <h3>Prova dal client</h3>
+          <p>Nel mondo iniziale <strong>Crossroads</strong> i tick sono sospesi e le istanze rimangono in <code>READY</code>. Se sei operatore, crea un mondo Void e genera Labyrinth dalla chat.</p>
+          <pre><code>/world add csx_prova --gen=Void
+/csxgenerate labyrinth 0 96 0 12 0 --world=csx_prova
+/csxstatus labyrinth --world=csx_prova</code></pre>
+          <p>Quando lo stato indica <code>COMPLETED modules=18 open=0</code>, imposta lo spawn sul pavimento della sala a croce e raggiungi il nuovo mondo.</p>
+          <pre><code>/world config setspawn --world=csx_prova --position=0 97 0
+/tp world csx_prova</code></pre>
         </section>
 
         <section id="labyrinth" aria-labelledby="titolo-labyrinth">
