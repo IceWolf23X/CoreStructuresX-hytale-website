@@ -67,17 +67,22 @@
       const [x, y, z] = step.pasteMin;
       const pos = [x - ox, y - oy, z - oz];
       const origin = project(...pos, plan);
+      let nearLeft = Infinity, nearRight = -Infinity, nearTop = Infinity, nearBottom = -Infinity;
       for (const q of quads) {
         const u = origin[0] + q.p[0], v = origin[1] + q.p[1];
-        left = Math.min(left, u + Math.min(0, q.du[0]) + Math.min(0, q.dv[0]));
-        right = Math.max(right, u + Math.max(0, q.du[0]) + Math.max(0, q.dv[0]));
-        top = Math.min(top, v + Math.min(0, q.du[1]) + Math.min(0, q.dv[1]));
-        bottom = Math.max(bottom, v + Math.max(0, q.du[1]) + Math.max(0, q.dv[1]));
+        nearLeft = Math.min(nearLeft, u + Math.min(0, q.du[0]) + Math.min(0, q.dv[0]));
+        nearRight = Math.max(nearRight, u + Math.max(0, q.du[0]) + Math.max(0, q.dv[0]));
+        nearTop = Math.min(nearTop, v + Math.min(0, q.du[1]) + Math.min(0, q.dv[1]));
+        nearBottom = Math.max(nearBottom, v + Math.max(0, q.du[1]) + Math.max(0, q.dv[1]));
         for (const vtx of q.points) floor = Math.min(floor, pos[1] + vtx[1]);
       }
+      left = Math.min(left, nearLeft); right = Math.max(right, nearRight);
+      top = Math.min(top, nearTop); bottom = Math.max(bottom, nearBottom);
       open.delete(step.consumed);
       for (const socket of step.children) open.set(socket.id, socket);
-      return {quads, origin, pos, extents: {left, top, right, bottom, floor}, sockets: Array.from(open.values())};
+      const local = {left: Math.max(left, nearLeft - 16), right: Math.min(right, nearRight + 16),
+        top: Math.max(top, nearTop - 12), bottom: Math.min(bottom, nearBottom + 12), floor};
+      return {quads, origin, pos, extents: {left, top, right, bottom, floor}, local, sockets: Array.from(open.values())};
     });
   }
 
@@ -210,17 +215,18 @@
     const ctx = canvas.getContext("2d", {alpha: false});
     if (!ctx || !replay.steps.length || atlas.version !== 1) throw new Error("Unsupported replay");
     const buffer = document.createElement("canvas"), layer = buffer.getContext("2d");
-    let frame, depths, step = 0, mode = "iso", scheduled = 0;
+    let frame, depths, step = 0, mode = "iso", zoom = false, scheduled = 0;
     const nodes = {};
 
-    function draw(stepIndex, viewMode) {
+    function draw(stepIndex, viewMode, zoomToStep = false) {
       step = Math.max(0, Math.min(replay.steps.length - 1, Math.trunc(stepIndex)));
       mode = viewMode === "plan" ? "plan" : "iso";
+      zoom = zoomToStep;
       const bounds = canvas.getBoundingClientRect();
       if (bounds.width <= 0 || bounds.height <= 0) return;
       const plan = mode === "plan";
       if (!nodes[mode]) nodes[mode] = prepare(replay, atlas, plan);
-      const list = nodes[mode], e = list[step].extents;
+      const list = nodes[mode], e = zoom ? list[step].local : list[step].extents;
       const width = bounds.width, height = bounds.height;
       const ratio = Math.min(2, Math.max(1.25, window.devicePixelRatio || 1), Math.sqrt(2000000 / (width * height)));
       const w = Math.max(1, Math.round(width * ratio)), h = Math.max(1, Math.round(height * ratio));
@@ -250,7 +256,7 @@
 
     function redraw() {
       if (scheduled) return;
-      scheduled = requestAnimationFrame(() => { scheduled = 0; if (canvas.isConnected) draw(step, mode); });
+      scheduled = requestAnimationFrame(() => { scheduled = 0; if (canvas.isConnected) draw(step, mode, zoom); });
     }
     const observer = window.ResizeObserver && new ResizeObserver(redraw);
     if (observer) observer.observe(canvas);

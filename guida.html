@@ -46,6 +46,7 @@
             <li>Avvia il server dalla directory che contiene <code>mods/</code>. Con il JAR e gli asset nella stessa directory puoi usare questo comando.</li>
           </ol>
           <pre><code>java -jar HytaleServer.jar --assets Assets.zip --disable-sentry</code></pre>
+          <p>Se aggiorni la precedente versione ufficiale di Labyrinth, il plugin conserva il pack integro in <code>packs/.history/</code>. Le istanze già iniziate riprendono con i loro prefab e quelle nuove usano il pack aggiornato. Se hai personalizzato il vecchio pack, resta attiva la tua versione. Includi <code>packs/.history/</code> nei backup insieme allo stato e al mondo.</p>
           <p>Il server 0.7.7 ha riconosciuto <code>CoreStudio:CoreStructuresX</code> durante il caricamento dei mod. Il piazzamento e il recupero dopo il riavvio sono stati provati nel simulatore. La verifica in un mondo Hytale con gli asset ufficiali è ancora in programma.</p>
           <p class="guide-links"><a href="https://support.hytale.com/hc/en-us/articles/45326769420827-Hytale-Server-Manual">Manuale ufficiale di Hytale</a> <a href="index.html#verifiche">Risultati delle verifiche</a></p>
         </section>
@@ -64,16 +65,17 @@ block get 3 64 0 --world=csx_smoke</code></pre>
 
         <section id="labyrinth" aria-labelledby="titolo-labyrinth">
           <h2 id="titolo-labyrinth">Il dungeon Labyrinth</h2>
-          <p>Segui la strada principale attraverso sale e tornanti oppure imbocca una diramazione laterale. Le scale collegano i piani e il cavalcavia permette a due percorsi di incrociarsi a quote diverse. Le stanze terminali e le paratie chiudono i rami.</p>
+          <p>Dal corpo di guardia segui la galleria principale oppure sali su un’ala laterale. Qui anche un ramo può aprirsi in un incrocio a quattro vie. Un ingresso e tre uscite collegano il crocevia a gallerie, stanze e altri crocevia.</p>
+          <p>Nel pack puoi riconoscere lo scriptorium dalle nicchie di lettura disposte a coppie. Nel deambulatorio il passaggio gira attorno a un nucleo di pietra. La cripta termina in una navata con nicchie sfalsate. Nel replay passa dalla pianta XZ alla vista 3D per vedere quale percorso passa sopra l’altro al cavalcavia.</p>
           <figure class="dungeon-map">
-            <a href="assets/labyrinth-seed0.svg"><img src="assets/labyrinth-seed0.svg" alt="Pianta dei pavimenti del dungeon del seed 0, con il percorso principale, le svolte e le sue diramazioni."></a>
-            <figcaption>Replay geometrico del seed 0 con limite 64. Il nord è in alto. I colori passano dal blu alle quote inferiori al giallo a quelle superiori. <a href="assets/labyrinth-seed0.svg">Apri la pianta</a> · <a href="index.html#replay">Segui il replay</a></figcaption>
+            <a href="assets/labyrinth-seed4.svg"><img src="assets/labyrinth-seed4.svg" alt="Pianta dei pavimenti del dungeon del seed 4, con le svolte della dorsale, quattro crocevia laterali e ali a più quote."></a>
+            <figcaption>Seed 4, pavimenti da Y 89 a Y 109. Il nord è in alto. I colori passano dal blu alle quote inferiori al giallo a quelle superiori. <a href="assets/labyrinth-seed4.svg">Apri la pianta</a> · <a href="index.html#replay">Segui il replay</a></figcaption>
           </figure>
-          <p>Per provare gli stessi parametri del benchmark, usa un mondo void dedicato. L’origine è (0, 96, 0). L’ultimo argomento sceglie il seed. Questo esempio avvia il seed 7.</p>
+          <p>Per ricreare la struttura del replay, genera il seed 4 in un mondo vuoto dall’origine (0, 96, 0). I 27 moduli ordinari della dorsale e i 69 delle ali raggiungono il limite di 96. La dorsale svolta cinque volte a sinistra e quattro a destra, scende fino a Y 89 e presenta anche un tratto in salita.</p>
           <pre><code>world add csx_labyrinth --gen=Void
-csxgenerate labyrinth 0 96 0 1024 7 --world=csx_labyrinth
+csxgenerate labyrinth 0 96 0 96 4 --world=csx_labyrinth
 csxstatus labyrinth --world=csx_labyrinth</code></pre>
-          <p>Il conteggio atteso arriva a 1.024 moduli ordinari, poi aggiunge le paratie necessarie. A fine generazione verifica lo stato <code>COMPLETED</code> e <code>open=0</code>. Per confrontare due seed nelle stesse condizioni, usa un mondo vuoto per ciascuno.</p>
+          <p>Nel simulatore le ultime nove paratie portano il totale a 105. Controlla lo stato <code>COMPLETED</code> e <code>open=0</code>. Per ripetere una prova da 1.024 moduli ordinari, imposta il limite a <code>1024</code> e usa un mondo vuoto separato per ciascun seed.</p>
         </section>
 
         <section id="comandi" aria-labelledby="titolo-comandi">
